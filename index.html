@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Widget Promo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+/* Scoped styles pour le widget */
+#promo-banner-widget{
+font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+.promo-widget{
+max-width:320px;
+margin:10px auto;
+position:relative;
+}
+
+.promo-widget .chiclet{
+width:100%;
+border-radius:8px;
+overflow:hidden;
+box-shadow:0 6px 18px rgba(0,0,0,.08);
+background:#eaeaea;
+}
+
+.promo-widget .slides{
+position:relative;
+height:225px;
+}
+
+.promo-widget .slide{
+height:225px;
+padding:0 12px;
+text-align:center;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+color:#fff;
+}
+
+.promo-widget .slide .tld{
+font-size:20px;
+font-weight:700;
+padding-top:20px;
+}
+
+.promo-widget p{
+margin:6px 0;
+color:inherit;
+}
+
+.promo-widget .tld-original-price{
+background:linear-gradient(to left top,transparent 47.75%,currentColor 49.5%,currentColor 50.5%,transparent 52.25%);
+display:inline-block;
+font-size:1.1rem;
+opacity:.9;
+padding:0 .5em;
+}
+
+.promo-widget .tld-discount-price{
+font-size:2.25rem;
+font-weight:700;
+margin-left:.25rem;
+vertical-align:-4px;
+}
+
+.promo-widget sup{
+font-size:.5em;
+}
+
+.promo-widget .currency-right{
+font-size:.75em;
+vertical-align:super;
+margin-left:3px;
+opacity:.9;
+}
+
+.promo-widget .buy-btn{
+background-image : linear-gradient(180deg, #ffeb43 0, #fcde11);
+border: 1px solid #f6d80f;
+border-radius: 6px;
+box-shadow: 0 1px 1px 0 #aaa;
+color: #333;
+display:inline-block;
+font-size:.9375rem;
+font-weight:600;
+margin-top: 2px;
+margin-bottom: 15px;
+padding:4px 14px;
+text-transform:uppercase;
+text-decoration:none;
+}
+
+.promo-widget .buy-btn:hover{
+background-color: #fff447;
+background-image: none;
+border-color: #f6d80f;
+color: #333;
+}
+
+.promo-widget .offer{
+font-size:10px;
+opacity:.95;
+position:absolute;
+left:0;
+right:0;
+bottom:2px;
+text-align:center;
+}
+
+.promo-widget .tag{
+position:absolute;
+right:-6px;
+top:14px;
+width:94px;
+height:30px;
+background:url(https://blogger.googleusercontent.com/img/a/AVvXsEgNd1GwnVwmNPk3GEfbcM4xosXEsCgd2Gjs8r2U15Z4DgFx2N8_1oYf9m57mGTkD2XAX5TxJV0CxZDjkFuLXJC19TOwbySjfI_-TvodgIYfG9OHSP-UjUZXVfxG349knbNNXpbGoQf6eZgqLpfEd6kZndj_26eXRjY-wpGodufEWblQER-JmcpX0RprM9K_) no-repeat;
+}
+
+.btn-nav {
+  position: absolute;
+  top: 8px;         /* position en haut */
+  width: 28px;      /* plus petit */
+  height: 28px;     /* plus petit */
+  background: #fff;
+  color: #fa7722;
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem; /* taille icône réduite */
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-nav.prev { left: 8px; }
+.btn-nav.next { left : 45px; }
+
+.btn-nav:hover {
+  background: #fa7722;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.promo-widget .btn{
+background:rgba(0,0,0,.2);
+border:none;
+color:#fff;
+padding:6px 8px;
+border-radius:6px;
+cursor:pointer
+}
+
+.promo-widget .btn:focus{
+outline:2px solid #fff
+}
+
+/* close button */
+.promo-widget .close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  background: #fff;
+  color: #fa7722;
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  transition: all 0.3s ease;
+}
+
+.promo-widget .close:hover {
+  background: #fa7722;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+
+/* different slide backgrounds (helpers) */
+.promo-widget .bg-orange{
+background-color:#fa7722;
+}
+
+.promo-widget .bg-blue{
+background-color:#4682b4;
+}
+
+.promo-widget .bg-dark{
+background-color:#6c757d;
+}
+
+/* responsive smaller height on small screens */
+@media (max-width:360px){
+  .promo-widget .slides{height:200px}
+  .promo-widget .slide{height:200px}
+  .promo-widget .tld-discount-price{font-size:1.9rem}
+}
+</style>
+</head>
+<body>
+
+<div class="widget-content">
+  <div id="promo-banner-widget">
+    <script>
+(function mountPromoWidget(rootId){
+  const root = document.getElementById(rootId);
+  if(!root) return;
+
+  // Définir les slides ici
+  const slides = [
+    {
+      title: "Annonce Premium",
+      originalPrice: "135",
+      discountPrice: "49",
+      currency: "DH",
+      badgeClass: "bg-orange",
+      offerText: "*Offre Black Friday",
+      ctaUrl: "https://1immo.ma/pricing",
+      ctaLabel: "ACHETER"
+    },
+    {
+      title: "Annonce Prestige",
+      originalPrice: "250",
+      discountPrice: "79",
+      currency: "DH",
+      badgeClass: "bg-dark",
+      offerText: "*Offre Black Friday",
+      ctaUrl: "https://1immo.ma/pricing",
+      ctaLabel: "ACHETER"
+    },
+    {
+      title: "Annonce Elite",
+      originalPrice: "420",
+      discountPrice: "135",
+      currency: "DH",
+      badgeClass: "bg-blue",
+      offerText: "*Offre Black Friday",
+      ctaUrl: "https://1immo.ma/pricing",
+      ctaLabel: "ACHETER"
+    }
+  ];
+
+  // Build DOM
+  root.innerHTML = `
+    <div class="promo-widget">
+      <div class="chiclet">
+        <div class="slides" aria-live="polite"></div>
+        <div class="controls" role="group" aria-label="Contrôles du bandeau">
+         <button class="btn-nav prev" aria-label="Slide précédente">
+  <i class="bi bi-arrow-left-circle-fill"></i>
+</button>
+<button class="btn-nav next" aria-label="Slide suivante">
+  <i class="bi bi-arrow-right-circle-fill"></i>
+</button>
+       </div>
+       <button class="close" aria-label="Fermer le bandeau">
+  <i class="bi bi-x-lg"></i>
+</button>
+      </div> 
+    </div>
+  `;
+
+  const slidesEl = root.querySelector('.slides');
+  const prevBtn = root.querySelector('.prev');
+  const nextBtn = root.querySelector('.next');
+  const closeBtn = root.querySelector('.close');
+
+  // Render slides
+  slides.forEach((s, idx) => {
+    const slide = document.createElement('div');
+    slide.className = 'slide ' + (s.badgeClass || 'bg-dark');
+    slide.setAttribute('role','group');
+    slide.setAttribute('aria-roledescription','slide');
+    slide.setAttribute('aria-label', `${idx+1} de ${slides.length}`);
+
+    slide.innerHTML = `
+      <div class="tld">${s.title}</div>
+      <p>
+        <span class="tld-original-price">${s.originalPrice}<span class="currency-right">${s.currency}</span></span>
+        <span class="tld-discount-price">${s.discountPrice}<span class="currency-right">${s.currency}</span></span>
+      </p>
+      <a class="buy-btn" href="${s.ctaUrl}" target="_blank" rel="noopener noreferrer">${s.ctaLabel}</a>
+      <p class="offer">${s.offerText}</p>
+      <div class="tag" aria-hidden="true"></div>
+    `;
+    slide.style.display = idx === 0 ? 'flex' : 'none';
+    slidesEl.appendChild(slide);
+  });
+
+  let current = 0;
+  let autoplayInterval = null;
+  const total = slides.length;
+
+  function show(i){
+    const all = slidesEl.querySelectorAll('.slide');
+    if(i < 0) i = total - 1;
+    if(i >= total) i = 0;
+    all.forEach((el, idx) => el.style.display = idx === i ? 'flex' : 'none');
+    current = i;
+  }
+
+  prevBtn.addEventListener('click', () => { show(current - 1); resetAutoplay(); });
+  nextBtn.addEventListener('click', () => { show(current + 1); resetAutoplay(); });
+
+  // Autoplay
+  function startAutoplay(){
+    if(autoplayInterval) return;
+    autoplayInterval = setInterval(() => { show(current + 1); }, 4500);
+  }
+  function stopAutoplay(){
+    if(!autoplayInterval) return;
+    clearInterval(autoplayInterval);
+    autoplayInterval = null;
+  }
+  function resetAutoplay(){
+    stopAutoplay();
+    startAutoplay();
+  }
+
+  // Pause on hover/focus
+  slidesEl.addEventListener('mouseenter', stopAutoplay);
+  slidesEl.addEventListener('mouseleave', startAutoplay);
+  slidesEl.addEventListener('focusin', stopAutoplay);
+  slidesEl.addEventListener('focusout', startAutoplay);
+
+  // Close behavior
+  closeBtn.addEventListener('click', () => {
+    root.style.display = 'none';
+    stopAutoplay();
+  });
+
+  // Start
+  startAutoplay();
+
+})( 'promo-banner-widget' );
+</script>
+  </div>
+</div>
+</body>
+</html>
